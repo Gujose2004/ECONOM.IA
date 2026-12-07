@@ -1,0 +1,37 @@
+# Secrets and local configuration
+.env
+.env.*
+
+.streamlit/secrets.toml
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache and test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# SQLite files: keep only the project's public economic-data database
+*.db
+!database/economia.db
+*.sqlite
+*.sqlite3
+*.db-*
+
+# Local experiments not used by the app
+/rewrite_sql_agent.py
+/fix_sql_agent_prompt.py
+/fix_sql_agent_prompt2.py
+/voz.py
+/teste_voz.mp3
+/pages/4_pipeline.py
+
+# Operating-system files
+.DS_Store
+Thumbs.db
