@@ -1,8 +1,12 @@
 # Secrets and local configuration
 .env
 .env.*
+!.env.example
 
 .streamlit/secrets.toml
+
+# Local user database for login (password hashes): never version
+credenciais/
 
 # Virtual environments
 venv/
@@ -30,7 +34,6 @@ __pycache__/
 /fix_sql_agent_prompt2.py
 /voz.py
 /teste_voz.mp3
-/pages/4_pipeline.py
 
 # Operating-system files
 .DS_Store

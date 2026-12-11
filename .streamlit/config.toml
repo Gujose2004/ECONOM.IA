@@ -1,0 +1,28 @@
+# Identidade visual do Econom.IA (somente tema).
+# Este arquivo não define porta nem opções de servidor: o app continua na porta padrão 8501.
+# Contraste dos textos sobre os fundos foi conferido (WCAG AA, mínimo 4,5:1).
+
+[theme]
+base = "dark"
+# Dourado discreto: destaques, página selecionada, botões e links.
+primaryColor = "#C9A54C"
+linkColor = "#C9A54C"
+# Azul-marinho profundo (fundo) e superfície dos cards/campos.
+backgroundColor = "#0B1220"
+secondaryBackgroundColor = "#131E35"
+textColor = "#E6EAF2"
+borderColor = "#22304D"
+showWidgetBorder = true
+baseRadius = "10px"
+# Verde/vermelho para positivo/negativo; cinza para informações secundárias.
+greenColor = "#2EBD85"
+greenTextColor = "#2EBD85"
+redColor = "#E5484D"
+redTextColor = "#F2666A"
+grayTextColor = "#8B95A9"
+dataframeHeaderBackgroundColor = "#0F1A2E"
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#0F1A2E"
+secondaryBackgroundColor = "#131E35"

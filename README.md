@@ -28,7 +28,7 @@ O banco contém as tabelas `dolar`, `selic` e `ipca`. Cada tabela inclui a data,
 │   └── sql_agent.py       # Acesso ao banco e fluxo do agente
 ├── database/
 │   └── economia.db        # Dados econômicos em SQLite
-├── pages/
+├── paginas/
 │   └── 4_pipeline.py      # Página de pipeline em desenvolvimento
 ├── tests/
 │   └── test_model_config.py

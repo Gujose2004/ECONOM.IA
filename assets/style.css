@@ -1,0 +1,248 @@
+/* =========================================================
+   Econom.IA — estilos complementares ao tema (.streamlit/config.toml)
+   Cores e fontes base vêm do tema; aqui ficam só ajustes de layout.
+   Preferimos classes próprias (.eco-*) e chaves de container (.st-key-*);
+   seletores internos do Streamlit são poucos, para reduzir quebras em atualizações.
+   ========================================================= */
+
+:root {
+    --eco-navy: #0B1220;
+    --eco-surface: #131E35;
+    --eco-surface-2: #0F1A2E;
+    --eco-border: #22304D;
+    --eco-text: #E6EAF2;
+    --eco-muted: #8B95A9;
+    --eco-gold: #C9A54C;
+    --eco-green: #2EBD85;
+    --eco-red: #F2666A;
+}
+
+/* Área principal: respiro no topo e largura confortável de leitura */
+.block-container {
+    padding-top: 2.2rem;
+    padding-bottom: 3rem;
+    max-width: 1280px;
+}
+
+/* ---------- Cabeçalho das páginas ---------- */
+.eco-header {
+    margin: 0 0 1.4rem 0;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--eco-border);
+}
+.eco-header__eyebrow {
+    color: var(--eco-gold);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+}
+.eco-header__title {
+    color: var(--eco-text);
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+}
+.eco-header__subtitle {
+    color: var(--eco-muted);
+    font-size: 0.98rem;
+    margin: 0.4rem 0 0 0;
+}
+
+/* ---------- Cards de indicadores (containers com key "kpi_*") ---------- */
+[class*="st-key-kpi_"] {
+    background: var(--eco-surface);
+    border: 1px solid var(--eco-border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem 0.6rem 1.1rem;
+    gap: 0.35rem;
+}
+[class*="st-key-kpi_"]:hover {
+    border-color: rgba(201, 165, 76, 0.45);   /* dourado suave ao passar o mouse */
+}
+.eco-kpi__label {
+    color: var(--eco-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.eco-kpi__value {
+    color: var(--eco-text);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-top: 0.15rem;
+    font-variant-numeric: tabular-nums;   /* algarismos alinhados */
+}
+.eco-kpi__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+}
+.eco-kpi__ref { color: var(--eco-muted); }
+
+/* Variação: cor + seta + sinal (a informação nunca depende só da cor) */
+.eco-delta { font-weight: 600; font-variant-numeric: tabular-nums; }
+.eco-delta--alta { color: var(--eco-green); }
+.eco-delta--baixa { color: var(--eco-red); }
+.eco-delta--estavel { color: var(--eco-muted); }
+
+/* ---------- Cards genéricos (containers com key "card_*") ---------- */
+[class*="st-key-card_"] {
+    background: var(--eco-surface);
+    border: 1px solid var(--eco-border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+}
+
+/* Card do relatório Power BI: borda fina e cantos arredondados no iframe */
+.st-key-card_powerbi { padding: 0.5rem; }
+.st-key-card_powerbi iframe {
+    border-radius: 8px;
+    background: var(--eco-navy);
+}
+
+/* ---------- Barra lateral ---------- */
+section[data-testid="stSidebar"] .eco-sidebar__footer {
+    color: var(--eco-muted);
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+/* ---------- Chat ---------- */
+[data-testid="stChatMessage"] {
+    background: var(--eco-surface-2);
+    border: 1px solid var(--eco-border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+}
+
+/* ---------- Botões primários: texto escuro sobre o dourado (contraste 8:1) ---------- */
+button[kind="primary"],
+button[kind="primaryFormSubmit"] {
+    color: var(--eco-navy) !important;
+    font-weight: 600;
+}
+
+/* =========================================================
+   Fundo e interações ("desbloqueado"): mesma estética da tela de login
+   ========================================================= */
+
+/* Brilhos radiais discretos (azul e dourado) sobre o navy */
+[data-testid="stApp"] {
+    background:
+        radial-gradient(ellipse 60% 45% at 15% 0%, rgba(59, 91, 160, 0.18), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 90% 100%, rgba(201, 165, 76, 0.07), transparent 70%),
+        var(--eco-navy);
+    background-attachment: fixed;
+}
+
+/* Linha dourada que brilha sob o título das páginas */
+.eco-header { position: relative; }
+.eco-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--eco-gold), transparent);
+    box-shadow: 0 0 10px rgba(201, 165, 76, 0.45);
+}
+
+/* Cards sobem levemente ao passar o mouse */
+[class*="st-key-kpi_"],
+[class*="st-key-card_"] {
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+[class*="st-key-kpi_"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+/* Botões com transição suave */
+button { transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
+button[kind="primary"]:hover,
+button[kind="primaryFormSubmit"]:hover {
+    box-shadow: 0 0 16px rgba(201, 165, 76, 0.35);
+}
+
+/* Bloco do usuário na barra lateral */
+.st-key-bloco_usuario {
+    border: 1px solid var(--eco-border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    background: var(--eco-surface);
+    gap: 0.6rem;
+}
+.eco-usuario { display: flex; align-items: center; gap: 0.65rem; }
+.eco-usuario__avatar {
+    width: 2.1rem;
+    height: 2.1rem;
+    flex: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--eco-navy);
+    background: var(--eco-gold);
+}
+.eco-usuario__nome { color: var(--eco-text); font-weight: 600; font-size: 0.9rem; line-height: 1.2; }
+.eco-usuario__login { color: var(--eco-muted); font-size: 0.78rem; word-break: break-all; }
+
+/* =========================================================
+   Tela de login
+   ========================================================= */
+.eco-login__marca { text-align: center; margin: 6vh auto 1.6rem auto; }
+.eco-login__titulo {
+    color: var(--eco-text);
+    font-size: 2.6rem;
+    font-weight: 300;
+    letter-spacing: 0.32em;
+    padding-left: 0.32em;          /* compensa o espaçamento da última letra */
+}
+.eco-login__titulo span { color: var(--eco-gold); font-weight: 600; }
+.eco-login__linha {
+    width: 180px;
+    height: 1px;
+    margin: 1rem auto;
+    background: linear-gradient(90deg, transparent, var(--eco-gold), transparent);
+    box-shadow: 0 0 12px rgba(201, 165, 76, 0.6);
+}
+.eco-login__tagline { color: var(--eco-muted); font-size: 0.95rem; margin: 0; }
+
+.st-key-login_card {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 1.8rem 1.8rem 1.4rem 1.8rem;
+    background: rgba(19, 30, 53, 0.85);
+    border: 1px solid var(--eco-border);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(201, 165, 76, 0.05);
+    backdrop-filter: blur(6px);
+}
+.eco-login__card-titulo { color: var(--eco-text); font-size: 1.25rem; font-weight: 600; }
+.eco-login__card-sub { color: var(--eco-muted); font-size: 0.85rem; margin-top: 0.2rem; }
+.eco-login__rodape { text-align: center; color: var(--eco-muted); font-size: 0.75rem; margin-top: 1.4rem; }
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 640px) {
+    .block-container { padding-top: 1.2rem; }
+    .eco-header__title { font-size: 1.5rem; }
+    .eco-kpi__value { font-size: 1.5rem; }
+    .eco-login__titulo { font-size: 1.8rem; letter-spacing: 0.2em; padding-left: 0.2em; }
+    .st-key-login_card { padding: 1.3rem 1.1rem 1rem 1.1rem; }
+}
+
+/* Quem prefere menos movimento não vê animações */
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    [class*="st-key-kpi_"]:hover { transform: none; }
+}
