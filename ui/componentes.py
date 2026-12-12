@@ -75,6 +75,11 @@ def carregar_serie_recente(tabela, limite):
     return df.sort_values("data").reset_index(drop=True)
 
 
+def carregar_serie_completa(tabela):
+    """Todos os registros de um indicador (no SQLite, LIMIT -1 significa sem limite)."""
+    return carregar_serie_recente(tabela, -1)
+
+
 # ====================================
 # Variação entre dois registros
 # ====================================
@@ -143,9 +148,66 @@ def grafico_sparkline(df, coluna_valor, formatar_valor=formatar_numero, altura=5
     return (
         (linha + alvo_hover + ultimo)
         .properties(height=altura)
-        .configure_view(strokeWidth=0)
-        .configure(background="transparent")
+        # Tudo em um só configure(): chamadas separadas se sobrescrevem.
+        .configure(background="transparent", view=alt.ViewConfig(strokeWidth=0))
     )
+
+
+# ====================================
+# Evolução completa (gráfico ampliado + tabela)
+# ====================================
+
+def grafico_evolucao(df, formatar_valor=formatar_numero, altura=340):
+    """Gráfico de linha com eixos e o histórico inteiro. df: colunas 'data' e 'valor'."""
+    dados = df[["data", "valor"]].dropna().copy()
+    dados["Data"] = dados["data"].map(formatar_data)
+    dados["Valor"] = dados["valor"].map(formatar_valor)
+
+    # Ponto mais próximo do mouse, para ler qualquer data sem mirar na linha.
+    proximo = alt.selection_point(nearest=True, on="pointerover", fields=["data"],
+                                  empty=False, clear="pointerout")
+    base = alt.Chart(dados).encode(
+        x=alt.X("data:T", title=None, axis=alt.Axis(format="%m/%Y", grid=False, labelOverlap=True)),
+        y=alt.Y("valor:Q", title=None, scale=alt.Scale(zero=False),
+                axis=alt.Axis(labelExpr="replace(format(datum.value, '.2f'), '.', ',')")),
+    )
+    linha = base.mark_line(color=COR_DESTAQUE, strokeWidth=2)
+    alvo_hover = base.mark_circle(size=80, opacity=0).encode(
+        tooltip=["Data:N", "Valor:N"]).add_params(proximo)
+    marcador = base.mark_circle(size=70, color=COR_DESTAQUE).encode(
+        opacity=alt.condition(proximo, alt.value(1), alt.value(0)))
+
+    return (
+        (linha + marcador + alvo_hover)
+        .properties(height=altura)
+        # Tudo em um só configure(): chamadas separadas se sobrescrevem.
+        .configure(
+            background="transparent",
+            view=alt.ViewConfig(strokeWidth=0),
+            axis=alt.AxisConfig(labelColor="#8B95A9", gridColor="#22304D",
+                                domainColor="#22304D", tickColor="#22304D"),
+        )
+    )
+
+
+def abrir_evolucao(tabela, rotulo, formatar_valor=formatar_numero):
+    """Janela com o gráfico de evolução e a tabela inteira do indicador."""
+    @st.dialog(f"Evolução · {rotulo}", width="large")
+    def _janela():
+        serie = carregar_serie_completa(tabela)
+        st.caption(f"{formatar_numero(len(serie), 0)} registros, de "
+                   f"{formatar_data(serie['data'].iloc[0])} a {formatar_data(serie['data'].iloc[-1])}.")
+        st.altair_chart(grafico_evolucao(serie, formatar_valor), width="stretch", theme=None)
+        # Mais recentes primeiro. A data continua como data, para a ordenação da tabela funcionar.
+        st.dataframe(
+            serie.sort_values("data", ascending=False), hide_index=True, width="stretch", height=300,
+            column_config={
+                "data": st.column_config.DateColumn("Data", format="DD/MM/YYYY"),
+                "valor": st.column_config.NumberColumn(rotulo),
+            },
+        )
+
+    _janela()
 
 
 # ====================================
@@ -154,13 +216,14 @@ def grafico_sparkline(df, coluna_valor, formatar_valor=formatar_numero, altura=5
 
 def card_kpi(chave, rotulo, valor, variacao=None, referencia="", serie=None,
              coluna_serie=None, formatar_valor=formatar_numero, legenda_variacao="vs. anterior",
-             alta_e_ruim=False):
+             alta_e_ruim=False, botao_evolucao=False):
     """Card de indicador: rótulo, valor atual, variação (seta + sinal + cor) e data de referência.
 
     `chave` gera a classe CSS st-key-kpi_<chave>, usada pelo estilo do card.
     `serie` (DataFrame com 'data' e `coluna_serie`) é opcional e vira a sparkline.
     `alta_e_ruim=True` inverte só as cores (alta em vermelho, baixa em verde), como na inflação.
     A seta e o sinal continuam mostrando a direção real.
+    `botao_evolucao=True` mostra "Ver evolução"; a função retorna True quando ele é clicado.
     """
     with st.container(key=f"kpi_{chave}"):
         meta = ""
@@ -191,3 +254,6 @@ def card_kpi(chave, rotulo, valor, variacao=None, referencia="", serie=None,
                 width="stretch",
                 theme=None,   # cores e fundo definidos no próprio gráfico
             )
+
+        return botao_evolucao and st.button(
+            "Ver evolução", key=f"evolucao_{chave}", icon=":material/show_chart:", width="stretch")

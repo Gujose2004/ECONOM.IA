@@ -156,15 +156,18 @@ button[kind="primaryFormSubmit"] {
     box-shadow: 0 0 10px rgba(201, 165, 76, 0.45);
 }
 
-/* Cards sobem levemente ao passar o mouse */
+/* Realce dos cards ao passar o mouse: só borda e sombra.
+   Não usar transform aqui: ele prende a tela cheia dos gráficos dentro do card e a página oscila. */
 [class*="st-key-kpi_"],
 [class*="st-key-card_"] {
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 [class*="st-key-kpi_"]:hover {
-    transform: translateY(-2px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
+
+/* O gráfico ampliado abre pelo botão "Ver evolução": a barra nativa da sparkline fica oculta */
+[class*="st-key-kpi_"] [data-testid="stElementToolbar"] { display: none; }
 
 /* Botões com transição suave */
 button { transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
@@ -244,5 +247,4 @@ button[kind="primaryFormSubmit"]:hover {
 /* Quem prefere menos movimento não vê animações */
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
-    [class*="st-key-kpi_"]:hover { transform: none; }
 }

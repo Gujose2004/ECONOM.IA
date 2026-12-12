@@ -69,6 +69,14 @@ class SparklineTests(unittest.TestCase):
         especificacao = c.grafico_sparkline(serie, "dolar", formatar_valor=c.formatar_moeda).to_dict()
         self.assertEqual(len(especificacao["layer"]), 3)   # linha, alvo de hover e último ponto
         self.assertEqual(especificacao["config"]["background"], "transparent")
+        self.assertEqual(especificacao["config"]["view"]["strokeWidth"], 0)
+
+    def test_evolucao_mantem_cores_do_tema_escuro(self):
+        serie = pd.DataFrame({"data": pd.date_range("2026-11-01", periods=10), "valor": range(10)})
+        config = c.grafico_evolucao(serie).to_dict()["config"]
+        self.assertEqual(config["background"], "transparent")
+        self.assertEqual(config["axis"]["labelColor"], "#8B95A9")
+        self.assertEqual(config["view"]["strokeWidth"], 0)
 
 
 def _app_card():
@@ -229,6 +237,11 @@ class ConfiguracaoTests(unittest.TestCase):
         config = tomllib.loads((RAIZ / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
         self.assertEqual(set(config), {"theme"})
 
+    def test_cards_sem_transform(self):
+        # transform num card prende a tela cheia dos gráficos e faz a página oscilar.
+        css = tema.CSS_PATH.read_text(encoding="utf-8")
+        self.assertNotRegex(css, r"(?<!text-)transform:")
+
     def test_css_existe(self):
         self.assertTrue(tema.CSS_PATH.is_file())
 
@@ -271,6 +284,20 @@ class NavegacaoTests(unittest.TestCase):
         for rotulo in ["Dólar (venda)", "Meta SELIC (a.a.)", "IPCA mensal"]:
             self.assertIn(rotulo, html)
         self.assertIn("Ref. ", html)   # data de referência
+
+    def test_ver_evolucao_abre_grafico_e_tabela_completa(self):
+        from Services.pipeline_status import resumo_tabelas
+        totais = resumo_tabelas().set_index("tabela")["registros"]
+        for tabela in c.TABELAS_PAINEL:
+            with self.subTest(tabela=tabela):
+                at = app_autenticado().run()
+                self.assertEqual(len(at.dataframe), 0)          # fechada até o clique
+                at.button(key=f"evolucao_{tabela}").click().run()
+                self.assertFalse(at.exception)
+                self.assertFalse(at.warning, [w.value for w in at.warning])
+                self.assertEqual(len(at.get("vega_lite_chart")), 4)   # 3 cards + evolução
+                self.assertEqual(len(at.dataframe[0].value), totais[tabela])
+                self.assertEqual(at.session_state["messages"], [])    # não interfere no chat
 
     def test_botao_nova_conversa_limpa_o_historico(self):
         at = app_autenticado()

@@ -2,7 +2,7 @@ import streamlit as st
 from pathlib import Path
 
 from ui.componentes import (
-    calcular_variacao, card_kpi, carregar_serie_recente,
+    abrir_evolucao, calcular_variacao, card_kpi, carregar_serie_recente,
     formatar_data, formatar_moeda, formatar_percentual,
 )
 from ui.login import bloco_usuario, pagina_login, usuario_autenticado
@@ -58,6 +58,7 @@ def pagina_econom_ia():
         ("selic", "Meta SELIC (a.a.)", 365, formatar_percentual, "pontos", "vs. dia anterior", False),
         ("ipca", "IPCA mensal", 12, formatar_percentual, "pontos", "vs. mês anterior", True),
     ]
+    evolucao = None   # indicador cujo botão "Ver evolução" foi clicado
     try:
         colunas = st.columns(len(indicadores))
         for coluna, (tabela, rotulo, limite, formatar, modo, legenda, alta_e_ruim) in zip(colunas, indicadores):
@@ -65,18 +66,23 @@ def pagina_econom_ia():
             atual = serie["valor"].iloc[-1]
             anterior = serie["valor"].iloc[-2] if len(serie) > 1 else None
             with coluna:
-                card_kpi(
+                clicou = card_kpi(
                     tabela, rotulo, formatar(atual),
                     variacao=calcular_variacao(atual, anterior, modo=modo),
                     referencia=f"Ref. {formatar_data(serie['data'].iloc[-1])}",
                     serie=serie, coluna_serie="valor",
                     formatar_valor=formatar, legenda_variacao=legenda, alta_e_ruim=alta_e_ruim,
+                    botao_evolucao=True,
                 )
+            if clicou:
+                evolucao = (tabela, rotulo, formatar)
+        if evolucao:
+            abrir_evolucao(*evolucao)
     except Exception:
         st.warning("Não foi possível carregar os indicadores.")
 
     st.caption("Fonte: Banco Central do Brasil (SGS). Tendência: últimos 30 pregões (dólar), "
-               "12 meses (SELIC e IPCA). Passe o mouse sobre o gráfico para ver os valores.")
+               "12 meses (SELIC e IPCA). Clique em \"Ver evolução\" para o histórico completo.")
 
     st.subheader("Agente de IA", anchor=False)
 
